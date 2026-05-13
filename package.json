@@ -1,0 +1,15 @@
+{
+  "name": "addin-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "dev": "npm run dev --workspace=backend"
+  }
+}

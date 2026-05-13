@@ -1,0 +1,44 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Project scaffolding and backend API with Cognito authentication - Set up the monorepo structure, Express backend with TypeScript, AWS Cognito integration for user authentication (signup, login, token verification), and plugin (addin) CRUD management endpoints.",
+  "status": "in_progress",
+  "steps": [
+    "Create root package.json with npm workspaces configuration pointing to backend/, frontend/, and shared/ directories",
+    "Create shared/package.json and shared/src/types/index.ts with shared TypeScript interfaces: IAddin (id, name, version, description, publisher, downloadUrl, createdAt, updatedAt), IUser (id, email, name, organization), IAddinEvent (eventId, userId, addinId, eventType, timestamp, metadata)",
+    "Create shared/tsconfig.json for shared type compilation",
+    "Create backend/package.json with dependencies: express, @aws-sdk/client-cognito-identity-provider, @aws-sdk/client-kinesis, aws-jwt-verify, cors, helmet, dotenv, uuid. Dev deps: typescript, @types/express, @types/cors, jest, ts-jest, @types/jest, ts-node-dev",
+    "Create backend/tsconfig.json extending a base config with strict mode, outDir dist/, rootDir src/",
+    "Create backend/.env.example with: PORT=3000, AWS_REGION=ap-northeast-2, COGNITO_USER_POOL_ID=, COGNITO_CLIENT_ID=, KINESIS_STREAM_NAME=addin-events, AWS_ACCESS_KEY_ID=, AWS_SECRET_ACCESS_KEY=",
+    "Create backend/src/config/index.ts that loads environment variables with validation",
+    "Create backend/src/index.ts - Express app entry point with middleware (cors, helmet, json parsing), route registration, error handler, and server startup",
+    "Create backend/src/middleware/auth.ts - JWT verification middleware using aws-jwt-verify CognitoJwtVerifier. Extracts Bearer token from Authorization header, verifies against Cognito User Pool, attaches decoded user to request",
+    "Create backend/src/services/cognito.service.ts - CognitoService class wrapping @aws-sdk/client-cognito-identity-provider with methods: signUp(email, password, name), confirmSignUp(email, code), signIn(email, password), refreshToken(refreshToken), getUserInfo(accessToken)",
+    "Create backend/src/routes/auth.routes.ts - POST /api/auth/signup, POST /api/auth/confirm, POST /api/auth/login, POST /api/auth/refresh, GET /api/auth/me (protected)",
+    "Create backend/src/models/addin.model.ts - In-memory store (Map-based) for addins with CRUD operations. Interface: create, findAll, findById, update, delete. Each addin tracks: id, name, version, description, publisher, downloadUrl, isActive, createdAt, updatedAt",
+    "Create backend/src/routes/addin.routes.ts - Protected CRUD endpoints: GET /api/addins (list all), GET /api/addins/:id, POST /api/addins (create), PUT /api/addins/:id (update), DELETE /api/addins/:id. All require auth middleware",
+    "Create backend/src/middleware/errorHandler.ts - Global error handling middleware with proper HTTP status codes and error response format",
+    "Create backend/src/types/express.d.ts - Extend Express Request interface to include user property from JWT decode",
+    "Create backend/jest.config.js configured for ts-jest with TypeScript support",
+    "Create backend/tests/services/cognito.service.test.ts - Unit tests with mocked AWS SDK calls for signup, login, token refresh flows",
+    "Create backend/tests/routes/auth.routes.test.ts - Integration tests for auth endpoints with mocked Cognito service",
+    "Create backend/tests/routes/addin.routes.test.ts - Integration tests for addin CRUD endpoints with mocked auth middleware",
+    "Add scripts to backend/package.json: dev (ts-node-dev), build (tsc), start (node dist/index.js), test (jest)",
+    "Add root-level scripts in root package.json: build, test, dev that delegate to workspaces"
+  ],
+  "acceptance_criteria": [
+    "npm install succeeds from root without errors",
+    "npm run build --workspace=backend compiles TypeScript without errors",
+    "npm test --workspace=backend runs all tests and they pass",
+    "Auth routes handle signup, login, token refresh with proper request/response structure",
+    "Addin CRUD routes properly require authentication and return correct HTTP status codes",
+    "Cognito service properly wraps AWS SDK v3 CognitoIdentityProvider commands"
+  ],
+  "verification": [
+    "Run 'npm install' from project root and confirm exit code 0",
+    "Run 'npm run build --workspace=backend' and confirm TypeScript compiles without errors",
+    "Run 'npm test --workspace=backend' and confirm all tests pass"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

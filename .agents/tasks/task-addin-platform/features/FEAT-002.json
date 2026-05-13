@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Kinesis event logging service and addin execution tracking - Integrate AWS Kinesis for streaming event data (plugin access, execution, errors). Add addin session management endpoints that track when users start/stop using plugins and log all events to Kinesis.",
+  "status": "pending",
+  "steps": [
+    "Create backend/src/services/kinesis.service.ts - KinesisService class wrapping @aws-sdk/client-kinesis with methods: putEvent(event: IAddinEvent), putBatchEvents(events: IAddinEvent[]). Uses partition key based on userId for ordered processing. Handles retries and error logging.",
+    "Create backend/src/services/event.service.ts - EventService that orchestrates event creation and logging. Event types: ADDIN_ACCESSED, ADDIN_EXECUTED, ADDIN_STOPPED, ADDIN_ERROR, USER_LOGIN, USER_LOGOUT. Methods: logAccess(userId, addinId), logExecution(userId, addinId, metadata), logStop(userId, addinId), logError(userId, addinId, error)",
+    "Create backend/src/routes/events.routes.ts - POST /api/events/access (log addin access), POST /api/events/execute (log execution start), POST /api/events/stop (log execution stop), POST /api/events/error (log error), GET /api/events/history?userId=&addinId=&from=&to= (query event history). All protected with auth middleware.",
+    "Create backend/src/models/event.model.ts - In-memory event store for local querying. Stores recent events with methods: save(event), findByUser(userId, options), findByAddin(addinId, options), findAll(options). Options include pagination and date range filtering.",
+    "Create backend/src/routes/dashboard.routes.ts - GET /api/dashboard/stats (total users, active addins, events today, top addins), GET /api/dashboard/active-sessions (currently running addin sessions), GET /api/dashboard/recent-events (last 50 events). Protected endpoints for admin view.",
+    "Update backend/src/index.ts to register new routes: events routes and dashboard routes",
+    "Create backend/tests/services/kinesis.service.test.ts - Unit tests with mocked Kinesis client for putRecord, error handling, retry behavior",
+    "Create backend/tests/services/event.service.test.ts - Unit tests verifying event creation, proper event type assignment, Kinesis integration calls",
+    "Create backend/tests/routes/events.routes.test.ts - Integration tests for event logging endpoints with mocked services",
+    "Create backend/tests/routes/dashboard.routes.test.ts - Integration tests for dashboard statistics endpoints"
+  ],
+  "acceptance_criteria": [
+    "npm run build --workspace=backend compiles without errors including new Kinesis service",
+    "npm test --workspace=backend passes all tests including new event/kinesis tests",
+    "Event logging endpoints accept proper payload and return 201 status",
+    "Dashboard endpoints return aggregated statistics in expected format",
+    "KinesisService properly formats PutRecord commands with partition keys",
+    "Event history endpoint supports filtering by user, addin, and date range"
+  ],
+  "verification": [
+    "Run 'npm run build --workspace=backend' and confirm TypeScript compiles without errors",
+    "Run 'npm test --workspace=backend' and confirm all tests pass including new event-related tests"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

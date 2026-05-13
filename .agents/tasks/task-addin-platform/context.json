@@ -1,0 +1,27 @@
+{
+  "project_type": "Full-stack platform: Node.js/TypeScript Backend API + React Admin Dashboard",
+  "language": "TypeScript",
+  "build_system": "npm workspaces monorepo with backend (Express/Fastify) and frontend (React/Vite)",
+  "test_framework": "Jest for backend, Vitest for frontend",
+  "build_command": "npm run build (from root workspace)",
+  "test_command": "npm test (from root workspace)",
+  "verification_instructions": "1. Run npm install from root. 2. Run npm run build to compile TypeScript. 3. Run npm test to execute all tests. 4. Verify API starts with npm run dev --workspace=backend.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. npm install (root). 2. Copy .env.example to .env and fill AWS credentials. 3. npm run build. 4. npm run dev.",
+  "environment_constraints": "Node.js v24.14.0, Python 3.9.25, npm 11.9.0. OPEN_INTERNET mode - all packages installable. No actual AWS account needed for local dev (use mocks/localstack patterns for tests).",
+  "contribution_requirements": "Greenfield project - establishing conventions with this implementation.",
+  "key_patterns": "Monorepo with npm workspaces. Backend uses layered architecture (routes -> services -> repositories). AWS SDK v3 for Cognito and Kinesis. JWT token validation middleware. Event-driven logging via Kinesis streams.",
+  "relevant_files": [
+    "package.json (root workspace config)",
+    "backend/src/index.ts (API entry point)",
+    "backend/src/routes/ (API route handlers)",
+    "backend/src/services/ (business logic)",
+    "backend/src/middleware/auth.ts (Cognito JWT validation)",
+    "backend/src/services/kinesis.service.ts (Kinesis logging)",
+    "backend/src/services/cognito.service.ts (Cognito auth)",
+    "backend/src/models/ (data models/types)",
+    "frontend/src/ (React admin dashboard)",
+    "infrastructure/ (IaC templates if needed)"
+  ],
+  "directory_structure": "Monorepo structure: /backend (Express API with TypeScript), /frontend (React + Vite admin dashboard), /shared (shared types/interfaces), /infrastructure (AWS CDK or CloudFormation templates)"
+}

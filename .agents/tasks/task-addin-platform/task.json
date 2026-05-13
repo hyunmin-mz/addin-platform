@@ -1,0 +1,7 @@
+{
+  "task_id": "task-addin-platform",
+  "task_description": "Build an AutoCAD Addin Management Platform with AWS Cognito authentication and AWS Kinesis event logging. The platform manages plugin (addin) registration, access control, and execution tracking through a backend API and admin dashboard.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

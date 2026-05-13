@@ -1,0 +1,46 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "React admin dashboard frontend - Build a management dashboard using React + Vite + TypeScript that provides login via Cognito, addin management UI, and real-time event monitoring views.",
+  "status": "pending",
+  "steps": [
+    "Create frontend/package.json with dependencies: react, react-dom, react-router-dom, @aws-amplify/auth (or amazon-cognito-identity-js), axios, tailwindcss, @headlessui/react, lucide-react. Dev deps: vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, vitest, @testing-library/react, @testing-library/jest-dom, postcss, autoprefixer",
+    "Create frontend/tsconfig.json, frontend/vite.config.ts, frontend/tailwind.config.js, frontend/postcss.config.js for project configuration",
+    "Create frontend/index.html as Vite entry point",
+    "Create frontend/src/main.tsx - React app entry with BrowserRouter",
+    "Create frontend/src/App.tsx - Main app component with routing: /login, /dashboard, /addins, /events",
+    "Create frontend/src/config/aws.ts - AWS Cognito configuration (userPoolId, clientId, region) loaded from environment variables (VITE_COGNITO_USER_POOL_ID, VITE_COGNITO_CLIENT_ID, VITE_AWS_REGION)",
+    "Create frontend/src/contexts/AuthContext.tsx - React context providing auth state (user, isAuthenticated, loading) and methods (login, logout, signup). Uses Cognito SDK for authentication flows.",
+    "Create frontend/src/services/api.ts - Axios instance configured with base URL and auth token interceptor that attaches JWT from AuthContext",
+    "Create frontend/src/services/addin.service.ts - API client methods: getAddins(), getAddin(id), createAddin(data), updateAddin(id, data), deleteAddin(id)",
+    "Create frontend/src/services/event.service.ts - API client methods: getEvents(filters), getStats(), getActiveSessions()",
+    "Create frontend/src/pages/LoginPage.tsx - Login form with email/password, signup link, Cognito authentication integration",
+    "Create frontend/src/pages/DashboardPage.tsx - Overview with stat cards (total addins, active users, events today, active sessions), recent events list, top addins chart placeholder",
+    "Create frontend/src/pages/AddinsPage.tsx - Addin list table with search/filter, create addin modal/dialog, edit/delete actions, status toggle (active/inactive)",
+    "Create frontend/src/pages/EventsPage.tsx - Event log table with filtering by addin, user, date range, event type. Pagination support.",
+    "Create frontend/src/components/Layout.tsx - App shell with sidebar navigation (Dashboard, Addins, Events), top bar with user info and logout button",
+    "Create frontend/src/components/ProtectedRoute.tsx - Route wrapper that redirects to /login if not authenticated",
+    "Create frontend/src/styles/index.css - Tailwind CSS imports and base styles",
+    "Create frontend/.env.example with VITE_API_URL=http://localhost:3000/api, VITE_COGNITO_USER_POOL_ID=, VITE_COGNITO_CLIENT_ID=, VITE_AWS_REGION=ap-northeast-2",
+    "Add scripts to frontend/package.json: dev (vite), build (vite build), preview (vite preview), test (vitest)",
+    "Create frontend/tests/App.test.tsx - Basic render test verifying app mounts without errors",
+    "Update root package.json to include frontend workspace scripts"
+  ],
+  "acceptance_criteria": [
+    "npm install succeeds including frontend dependencies",
+    "npm run build --workspace=frontend produces dist/ output without errors",
+    "npm test --workspace=frontend passes all tests",
+    "Frontend provides login page with Cognito integration hooks",
+    "Dashboard shows statistics cards and recent events layout",
+    "Addins page provides full CRUD interface",
+    "Events page shows filterable event history",
+    "All pages except login are protected by authentication guard"
+  ],
+  "verification": [
+    "Run 'npm install' from root and confirm success",
+    "Run 'npm run build --workspace=frontend' and confirm Vite builds without errors",
+    "Run 'npm test --workspace=frontend' and confirm tests pass"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
