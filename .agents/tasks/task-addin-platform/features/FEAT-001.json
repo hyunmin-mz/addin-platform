@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Project scaffolding and backend API with Cognito authentication - Set up the monorepo structure, Express backend with TypeScript, AWS Cognito integration for user authentication (signup, login, token verification), and plugin (addin) CRUD management endpoints.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create root package.json with npm workspaces configuration pointing to backend/, frontend/, and shared/ directories",
     "Create shared/package.json and shared/src/types/index.ts with shared TypeScript interfaces: IAddin (id, name, version, description, publisher, downloadUrl, createdAt, updatedAt), IUser (id, email, name, organization), IAddinEvent (eventId, userId, addinId, eventType, timestamp, metadata)",
@@ -40,5 +40,5 @@
     "Run 'npm test --workspace=backend' and confirm all tests pass"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Workspace hoists @types/jest to root node_modules. Tests require a separate tsconfig.test.json with typeRoots pointing to ../node_modules/@types. Global gitignore ignores .agents/ so force-add is needed."
 }
