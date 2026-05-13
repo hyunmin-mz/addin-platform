@@ -5,6 +5,8 @@ import { config } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth.routes';
 import addinRoutes from './routes/addin.routes';
+import eventsRoutes from './routes/events.routes';
+import dashboardRoutes from './routes/dashboard.routes';
 
 export const app = express();
 
@@ -18,6 +20,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/addins', addinRoutes);
+app.use('/api/events', eventsRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 app.use(errorHandler);
 
