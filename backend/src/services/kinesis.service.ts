@@ -45,11 +45,12 @@ class KinesisService {
   async putBatchEvents(events: IAddinEvent[]): Promise<void> {
     if (events.length === 0) return;
 
+    let remainingEvents = events;
     let lastError: Error | undefined;
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        const records = events.map((event) => ({
+        const records = remainingEvents.map((event) => ({
           Data: Buffer.from(JSON.stringify(event)),
           PartitionKey: event.userId,
         }));
@@ -59,7 +60,32 @@ class KinesisService {
           Records: records,
         });
 
-        await this.client.send(command);
+        const result = await this.client.send(command);
+
+        if (result.FailedRecordCount && result.FailedRecordCount > 0) {
+          const failedEvents: IAddinEvent[] = [];
+          const resultRecords = result.Records || [];
+          for (let i = 0; i < resultRecords.length; i++) {
+            if (resultRecords[i].ErrorCode) {
+              failedEvents.push(remainingEvents[i]);
+              console.error(
+                `Kinesis partial failure for event ${remainingEvents[i].eventId}: ${resultRecords[i].ErrorCode} - ${resultRecords[i].ErrorMessage}`
+              );
+            }
+          }
+
+          if (attempt < MAX_RETRIES - 1) {
+            remainingEvents = failedEvents;
+            await this.delay(Math.pow(2, attempt) * 100);
+            continue;
+          } else {
+            console.error(
+              `Kinesis putBatchEvents: ${failedEvents.length} records failed after ${MAX_RETRIES} attempts`
+            );
+            return;
+          }
+        }
+
         return;
       } catch (error) {
         lastError = error as Error;

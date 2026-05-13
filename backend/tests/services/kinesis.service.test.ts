@@ -119,5 +119,52 @@ describe('KinesisService', () => {
 
       expect(mockSend).toHaveBeenCalledTimes(3);
     });
+
+    it('should retry failed records from partial failure response', async () => {
+      const events = [
+        mockEvent,
+        { ...mockEvent, eventId: 'event-456', userId: 'user-789' },
+      ];
+
+      // First call: partial failure - second record fails
+      mockSend.mockResolvedValueOnce({
+        FailedRecordCount: 1,
+        Records: [
+          { SequenceNumber: '123', ShardId: 'shard-1' },
+          { ErrorCode: 'ProvisionedThroughputExceededException', ErrorMessage: 'Rate exceeded' },
+        ],
+      });
+      // Second call: all succeed
+      mockSend.mockResolvedValueOnce({
+        FailedRecordCount: 0,
+        Records: [
+          { SequenceNumber: '124', ShardId: 'shard-1' },
+        ],
+      });
+
+      await kinesisService.putBatchEvents(events);
+
+      expect(mockSend).toHaveBeenCalledTimes(2);
+      // Second call should only contain the failed record
+      expect(PutRecordsCommand).toHaveBeenCalledTimes(2);
+      const secondCallArgs = (PutRecordsCommand as unknown as jest.Mock).mock.calls[1][0];
+      expect(secondCallArgs.Records).toHaveLength(1);
+      expect(secondCallArgs.Records[0].PartitionKey).toBe('user-789');
+    });
+
+    it('should log and return when partial failures persist after max retries', async () => {
+      // All 3 attempts return partial failures
+      mockSend.mockResolvedValue({
+        FailedRecordCount: 1,
+        Records: [
+          { ErrorCode: 'InternalFailure', ErrorMessage: 'Internal error' },
+        ],
+      });
+
+      // Should not throw, just log
+      await kinesisService.putBatchEvents([mockEvent]);
+
+      expect(mockSend).toHaveBeenCalledTimes(3);
+    });
   });
 });

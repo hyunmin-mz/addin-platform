@@ -61,9 +61,17 @@ class AddinStore {
     const addin = this.store.get(id);
     if (!addin) return undefined;
 
+    const allowedFields: (keyof UpdateAddinDto)[] = ['name', 'version', 'description', 'publisher', 'downloadUrl', 'isActive'];
+    const sanitized: Partial<UpdateAddinDto> = {};
+    for (const field of allowedFields) {
+      if (data[field] !== undefined) {
+        (sanitized as Record<string, unknown>)[field] = data[field];
+      }
+    }
+
     const updated: Addin = {
       ...addin,
-      ...data,
+      ...sanitized,
       updatedAt: new Date().toISOString(),
     };
     this.store.set(id, updated);

@@ -88,13 +88,14 @@ router.post('/error', async (req: Request, res: Response) => {
 });
 
 router.get('/history', (req: Request, res: Response) => {
-  const { userId, addinId, from, to, limit, offset } = req.query;
+  const { userId, addinId, from, to, limit, offset, eventType } = req.query;
 
   const options = {
     from: from as string | undefined,
     to: to as string | undefined,
     limit: limit ? parseInt(limit as string, 10) : 50,
     offset: offset ? parseInt(offset as string, 10) : 0,
+    eventType: eventType as string | undefined,
   };
 
   let events;

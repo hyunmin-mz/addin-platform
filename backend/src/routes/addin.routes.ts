@@ -4,6 +4,15 @@ import { addinStore } from '../models/addin.model';
 
 const router = Router();
 
+function isValidUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 router.use(authMiddleware);
 
 router.get('/', (req: Request, res: Response) => {
@@ -40,6 +49,14 @@ router.post('/', (req: Request, res: Response) => {
     return;
   }
 
+  if (downloadUrl && !isValidUrl(downloadUrl)) {
+    res.status(400).json({
+      success: false,
+      error: { message: 'downloadUrl must be a valid http or https URL', code: 'VALIDATION_ERROR' },
+    });
+    return;
+  }
+
   const addin = addinStore.create({
     name,
     version,
@@ -60,6 +77,14 @@ router.put('/:id', (req: Request<{ id: string }>, res: Response) => {
     res.status(404).json({
       success: false,
       error: { message: 'Addin not found', code: 'NOT_FOUND' },
+    });
+    return;
+  }
+
+  if (req.body.downloadUrl && !isValidUrl(req.body.downloadUrl)) {
+    res.status(400).json({
+      success: false,
+      error: { message: 'downloadUrl must be a valid http or https URL', code: 'VALIDATION_ERROR' },
     });
     return;
   }

@@ -64,6 +64,36 @@ describe('Addin Routes', () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
     });
+
+    it('should return 400 if downloadUrl is not a valid URL', async () => {
+      const res = await request(app)
+        .post('/api/addins')
+        .set('Authorization', 'Bearer test-token')
+        .send({
+          name: 'Test Addin',
+          version: '1.0.0',
+          publisher: 'Publisher',
+          downloadUrl: 'ftp://invalid-protocol.com/file',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.message).toContain('downloadUrl');
+    });
+
+    it('should accept an addin without downloadUrl', async () => {
+      const res = await request(app)
+        .post('/api/addins')
+        .set('Authorization', 'Bearer test-token')
+        .send({
+          name: 'Test Addin',
+          version: '1.0.0',
+          publisher: 'Publisher',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.downloadUrl).toBe('');
+    });
   });
 
   describe('GET /api/addins', () => {
@@ -160,6 +190,48 @@ describe('Addin Routes', () => {
 
       expect(res.status).toBe(404);
       expect(res.body.success).toBe(false);
+    });
+
+    it('should not allow overwriting id or createdAt fields', async () => {
+      const addin = addinStore.create({
+        name: 'Test Addin',
+        version: '1.0.0',
+        description: 'Test',
+        publisher: 'Publisher',
+        downloadUrl: 'https://example.com/test.zip',
+      });
+
+      const originalId = addin.id;
+      const originalCreatedAt = addin.createdAt;
+
+      const res = await request(app)
+        .put(`/api/addins/${addin.id}`)
+        .set('Authorization', 'Bearer test-token')
+        .send({ id: 'attacker-controlled', createdAt: '2000-01-01T00:00:00.000Z', name: 'Safe Update' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.id).toBe(originalId);
+      expect(res.body.data.createdAt).toBe(originalCreatedAt);
+      expect(res.body.data.name).toBe('Safe Update');
+    });
+
+    it('should return 400 for invalid downloadUrl', async () => {
+      const addin = addinStore.create({
+        name: 'Test Addin',
+        version: '1.0.0',
+        description: 'Test',
+        publisher: 'Publisher',
+        downloadUrl: 'https://example.com/test.zip',
+      });
+
+      const res = await request(app)
+        .put(`/api/addins/${addin.id}`)
+        .set('Authorization', 'Bearer test-token')
+        .send({ downloadUrl: 'not-a-valid-url' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.message).toContain('downloadUrl');
     });
   });
 

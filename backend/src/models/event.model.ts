@@ -5,6 +5,7 @@ export interface EventQueryOptions {
   offset?: number;
   from?: string;
   to?: string;
+  eventType?: string;
 }
 
 class EventStore {
@@ -17,24 +18,28 @@ class EventStore {
 
   findByUser(userId: string, options: EventQueryOptions = {}): IAddinEvent[] {
     let events = this.store.filter((e) => e.userId === userId);
+    events = this.applyEventTypeFilter(events, options);
     events = this.applyDateFilter(events, options);
     return this.applyPagination(events, options);
   }
 
   findByAddin(addinId: string, options: EventQueryOptions = {}): IAddinEvent[] {
     let events = this.store.filter((e) => e.addinId === addinId);
+    events = this.applyEventTypeFilter(events, options);
     events = this.applyDateFilter(events, options);
     return this.applyPagination(events, options);
   }
 
   findAll(options: EventQueryOptions = {}): IAddinEvent[] {
     let events = [...this.store];
+    events = this.applyEventTypeFilter(events, options);
     events = this.applyDateFilter(events, options);
     return this.applyPagination(events, options);
   }
 
   findByUserAndAddin(userId: string, addinId: string, options: EventQueryOptions = {}): IAddinEvent[] {
     let events = this.store.filter((e) => e.userId === userId && e.addinId === addinId);
+    events = this.applyEventTypeFilter(events, options);
     events = this.applyDateFilter(events, options);
     return this.applyPagination(events, options);
   }
@@ -84,6 +89,13 @@ class EventStore {
 
   clear(): void {
     this.store = [];
+  }
+
+  private applyEventTypeFilter(events: IAddinEvent[], options: EventQueryOptions): IAddinEvent[] {
+    if (options.eventType) {
+      return events.filter((e) => e.eventType === options.eventType);
+    }
+    return events;
   }
 
   private applyDateFilter(events: IAddinEvent[], options: EventQueryOptions): IAddinEvent[] {

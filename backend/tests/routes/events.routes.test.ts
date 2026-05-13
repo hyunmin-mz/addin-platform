@@ -227,5 +227,25 @@ describe('Events Routes', () => {
       expect(res.status).toBe(200);
       expect(res.body.data).toHaveLength(0);
     });
+
+    it('should filter events by eventType', async () => {
+      await request(app)
+        .post('/api/events/access')
+        .set('Authorization', 'Bearer test-token')
+        .send({ addinId: 'addin-1' });
+
+      await request(app)
+        .post('/api/events/execute')
+        .set('Authorization', 'Bearer test-token')
+        .send({ addinId: 'addin-1' });
+
+      const res = await request(app)
+        .get('/api/events/history?eventType=ADDIN_ACCESSED')
+        .set('Authorization', 'Bearer test-token');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0].eventType).toBe('ADDIN_ACCESSED');
+    });
   });
 });
