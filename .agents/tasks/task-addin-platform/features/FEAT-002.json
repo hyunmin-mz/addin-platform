@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Kinesis event logging service and addin execution tracking - Integrate AWS Kinesis for streaming event data (plugin access, execution, errors). Add addin session management endpoints that track when users start/stop using plugins and log all events to Kinesis.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create backend/src/services/kinesis.service.ts - KinesisService class wrapping @aws-sdk/client-kinesis with methods: putEvent(event: IAddinEvent), putBatchEvents(events: IAddinEvent[]). Uses partition key based on userId for ordered processing. Handles retries and error logging.",
     "Create backend/src/services/event.service.ts - EventService that orchestrates event creation and logging. Event types: ADDIN_ACCESSED, ADDIN_EXECUTED, ADDIN_STOPPED, ADDIN_ERROR, USER_LOGIN, USER_LOGOUT. Methods: logAccess(userId, addinId), logExecution(userId, addinId, metadata), logStop(userId, addinId), logError(userId, addinId, error)",
@@ -28,5 +28,5 @@
     "Run 'npm test --workspace=backend' and confirm all tests pass including new event-related tests"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Used a local IAddinEvent type definition in backend/src/types/events.ts instead of importing from shared/ because the backend tsconfig rootDir is set to 'src' and cross-package imports outside rootDir cause TS6059 errors. The shared package has generated .js/.d.ts files in its src/ directory from a prior build (not gitignored properly). All 67 tests pass across 7 suites."
 }
